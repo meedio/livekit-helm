@@ -14,7 +14,7 @@ image:
   tag: ""
   # sha256 digest of the multi-arch index of the default tag; the pull is pinned to it
   # (repository:tag@digest). Set to "" when overriding repository or tag.
-  digest: sha256:25cd902de7cacbd5f1f779f6a6ac1eae20ba8f56b0935934ce6b0ab80d1e3d20
+  digest: sha256:d5156d09b1053fd51a11d4cb568031185813044ea6a93a19363705fa270b1b3c
 
 imagePullSecrets: []
 
@@ -73,11 +73,11 @@ nameOverride: ""
 fullnameOverride: ""
 
 # Image for the `helm test` connection check (runs wget). Pinned to the
-# multi-arch index of alpine:3.24.3.
+# multi-arch index of alpine:3.25.1.
 testImage:
   repository: alpine
-  tag: "3.24.3"
-  digest: sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a
+  tag: "3.25.1"
+  digest: sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 
 loadBalancer:
   type: disable

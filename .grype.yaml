@@ -5,117 +5,162 @@
 # matching as soon as an upstream image ships the fix. When bumping an image, rescan it
 # and delete the rules that no longer apply.
 #
-# Scanned 11 November 2026, Grype 0.121.0, linux/amd64. Medium and lower findings are not
-# listed; they are reported but do not fail a High gate. The OpenSSL 3.5.9-r0 rules were
-# added 20 November 2026: Alpine published the fix (3.5.9-r1) after the newest upstream
-# images were built, so they carry a reason and a review-by date.
+# Scanned 17 December 2026, Grype 0.121.0, linux/amd64. Medium and lower findings are not
+# listed; they are reported but do not fail a High gate.
 ignore:
 
-  # --- livekit/livekit-server:v1.13.11 ---
+  # --- livekit/livekit-server:v1.14.1 ---
 
-  # golang.org/x/net v0.59.0 (go-module): upstream livekit/livekit-server:v1.13.11 has not picked up the fix yet.
-  - vulnerability: GO-2026-6603  # High; fixed in 0.60.0
+  # busybox 1.37.0-r32 (apk): upstream livekit/livekit-server:v1.14.1 has not picked up the fix yet.
+  - vulnerability: CVE-2026-38753  # High; fixed in 1.37.0-r34
     package:
-      name: golang.org/x/net
-      version: v0.59.0
-      type: go-module
-  - vulnerability: GO-2026-6611  # High; fixed in 0.60.0
+      name: busybox
+      version: 1.37.0-r32
+      type: apk
+  - vulnerability: CVE-2026-38754  # High; fixed in 1.37.0-r33
     package:
-      name: golang.org/x/net
-      version: v0.59.0
-      type: go-module
-  - vulnerability: GO-2026-6612  # Critical; fixed in 0.60.0
-    package:
-      name: golang.org/x/net
-      version: v0.59.0
-      type: go-module
-  - vulnerability: GO-2026-6617  # High; fixed in 0.60.0
-    package:
-      name: golang.org/x/net
-      version: v0.59.0
-      type: go-module
-
-  # zlib 1.3.2-r1 (apk): upstream livekit/livekit-server:v1.13.11 has not picked up the fix yet.
-  # The chart's test image carries the same package: alpine:3.24.3, and alpine:3.24.4 as well.
-  - vulnerability: CVE-2026-4738  # Critical; fixed in 1.4-r0
-    package:
-      name: zlib
-      version: 1.3.2-r1
+      name: busybox
+      version: 1.37.0-r32
       type: apk
 
-  # libcrypto3 and libssl3 3.5.9-r0 (apk): Alpine fixed them in 3.5.9-r1, but no upstream
-  # image ships it yet. livekit/livekit-server:v1.13.11 is the newest release and its base is
-  # alpine 3.24.3; the chart's test image is alpine:3.24.3, and alpine:3.24.4 (the newest
-  # 3.24) still has 3.5.9-r0 too.
-  # reason: Alpine OpenSSL 3.5.9-r0, fix 3.5.9-r1 published but not in any upstream image yet. livekit-server is a static Go binary (no OpenSSL symbols; Go's crypto/tls), so only apk-tools and busybox ssl_client use the library; the test image runs busybox wget over plain HTTP.
-  # images: livekit/livekit-server:v1.13.11, alpine:3.24.3
-  # review-by: 2026-12-04
-  - vulnerability: CVE-2026-95692  # High; fixed in 3.5.9-r1
+  # busybox-binsh 1.37.0-r32 (apk): upstream livekit/livekit-server:v1.14.1 has not picked up the fix yet.
+  - vulnerability: CVE-2026-38753  # High; fixed in 1.37.0-r34
     package:
-      name: libcrypto3
-      version: 3.5.9-r0
+      name: busybox-binsh
+      version: 1.37.0-r32
       type: apk
-  # reason: Alpine OpenSSL 3.5.9-r0, fix 3.5.9-r1 published but not in any upstream image yet. livekit-server is a static Go binary (no OpenSSL symbols; Go's crypto/tls), so only apk-tools and busybox ssl_client use the library; the test image runs busybox wget over plain HTTP.
-  # images: livekit/livekit-server:v1.13.11, alpine:3.24.3
-  # review-by: 2026-12-04
-  - vulnerability: CVE-2026-95692  # High; fixed in 3.5.9-r1
+  - vulnerability: CVE-2026-38754  # High; fixed in 1.37.0-r33
     package:
-      name: libssl3
-      version: 3.5.9-r0
+      name: busybox-binsh
+      version: 1.37.0-r32
       type: apk
-  # reason: Alpine OpenSSL 3.5.9-r0, fix 3.5.9-r1 published but not in any upstream image yet. livekit-server is a static Go binary (no OpenSSL symbols; Go's crypto/tls), so only apk-tools and busybox ssl_client use the library; the test image runs busybox wget over plain HTTP.
-  # images: livekit/livekit-server:v1.13.11, alpine:3.24.3
-  # review-by: 2026-12-04
-  - vulnerability: CVE-2026-107496  # High; fixed in 3.5.9-r1
+
+  # golang.org/x/net v0.63.0 (go-module): upstream livekit/livekit-server:v1.14.1 has not picked up the fix yet.
+  - vulnerability: GO-2026-7051  # High; fixed in 0.64.0
     package:
-      name: libcrypto3
-      version: 3.5.9-r0
+      name: golang.org/x/net
+      version: v0.63.0
+      type: go-module
+
+  # ssl_client 1.37.0-r32 (apk): upstream livekit/livekit-server:v1.14.1 has not picked up the fix yet.
+  - vulnerability: CVE-2026-38753  # High; fixed in 1.37.0-r34
+    package:
+      name: ssl_client
+      version: 1.37.0-r32
       type: apk
-  # reason: Alpine OpenSSL 3.5.9-r0, fix 3.5.9-r1 published but not in any upstream image yet. livekit-server is a static Go binary (no OpenSSL symbols; Go's crypto/tls), so only apk-tools and busybox ssl_client use the library; the test image runs busybox wget over plain HTTP.
-  # images: livekit/livekit-server:v1.13.11, alpine:3.24.3
-  # review-by: 2026-12-04
-  - vulnerability: CVE-2026-107496  # High; fixed in 3.5.9-r1
+  - vulnerability: CVE-2026-38754  # High; fixed in 1.37.0-r33
     package:
-      name: libssl3
-      version: 3.5.9-r0
+      name: ssl_client
+      version: 1.37.0-r32
       type: apk
-  # reason: Alpine OpenSSL 3.5.9-r0, fix 3.5.9-r1 published but not in any upstream image yet. livekit-server is a static Go binary (no OpenSSL symbols; Go's crypto/tls), so only apk-tools and busybox ssl_client use the library; the test image runs busybox wget over plain HTTP.
-  # images: livekit/livekit-server:v1.13.11, alpine:3.24.3
-  # review-by: 2026-12-04
-  - vulnerability: CVE-2026-95691  # High; fixed in 3.5.9-r1
+
+  # Go toolchain (stdlib) go1.27.4 (go-module): upstream livekit/livekit-server:v1.14.1 has not picked up the fix yet.
+  - vulnerability: GO-2026-7037  # High; fixed in 1.26.12, 1.27.5
     package:
-      name: libcrypto3
-      version: 3.5.9-r0
+      name: stdlib
+      version: go1.27.4
+      type: go-module
+  - vulnerability: GO-2026-7038  # High; fixed in 1.27.5
+    package:
+      name: stdlib
+      version: go1.27.4
+      type: go-module
+  - vulnerability: GO-2026-7051  # High; fixed in 1.27.5
+    package:
+      name: stdlib
+      version: go1.27.4
+      type: go-module
+  - vulnerability: GO-2026-7052  # High; fixed in 1.27.5
+    package:
+      name: stdlib
+      version: go1.27.4
+      type: go-module
+
+  # --- alpine:3.25.1 ---
+  # The chart's helm test image: it runs busybox wget over plain HTTP, so the TLS code
+  # in ssl_client and OpenSSL is never used.
+
+  # busybox 1.38.0-r9 (apk): upstream alpine:3.25.1 has not picked up the fix yet.
+  - vulnerability: CVE-2026-38753  # High; fixed in 1.38.0-r10
+    package:
+      name: busybox
+      version: 1.38.0-r9
       type: apk
-  # reason: Alpine OpenSSL 3.5.9-r0, fix 3.5.9-r1 published but not in any upstream image yet. livekit-server is a static Go binary (no OpenSSL symbols; Go's crypto/tls), so only apk-tools and busybox ssl_client use the library; the test image runs busybox wget over plain HTTP.
-  # images: livekit/livekit-server:v1.13.11, alpine:3.24.3
-  # review-by: 2026-12-04
-  - vulnerability: CVE-2026-95691  # High; fixed in 3.5.9-r1
+  - vulnerability: CVE-2026-38755  # High; no fix released
     package:
-      name: libssl3
-      version: 3.5.9-r0
+      name: busybox
+      version: 1.38.0-r9
       type: apk
-  # reason: Alpine OpenSSL 3.5.9-r0, fix 3.5.9-r1 published but not in any upstream image yet. livekit-server is a static Go binary (no OpenSSL symbols; Go's crypto/tls), so only apk-tools and busybox ssl_client use the library; the test image runs busybox wget over plain HTTP.
-  # images: livekit/livekit-server:v1.13.11, alpine:3.24.3
-  # review-by: 2026-12-04
-  - vulnerability: CVE-2026-88823  # High; fixed in 3.5.9-r1
+
+  # busybox-binsh 1.38.0-r9 (apk): upstream alpine:3.25.1 has not picked up the fix yet.
+  - vulnerability: CVE-2026-38753  # High; fixed in 1.38.0-r10
     package:
-      name: libcrypto3
-      version: 3.5.9-r0
+      name: busybox-binsh
+      version: 1.38.0-r9
       type: apk
-  # reason: Alpine OpenSSL 3.5.9-r0, fix 3.5.9-r1 published but not in any upstream image yet. livekit-server is a static Go binary (no OpenSSL symbols; Go's crypto/tls), so only apk-tools and busybox ssl_client use the library; the test image runs busybox wget over plain HTTP.
-  # images: livekit/livekit-server:v1.13.11, alpine:3.24.3
-  # review-by: 2026-12-04
-  - vulnerability: CVE-2026-88823  # High; fixed in 3.5.9-r1
+  - vulnerability: CVE-2026-38755  # High; no fix released
     package:
-      name: libssl3
-      version: 3.5.9-r0
+      name: busybox-binsh
+      version: 1.38.0-r9
+      type: apk
+
+  # ssl_client 1.38.0-r9 (apk): upstream alpine:3.25.1 has not picked up the fix yet.
+  - vulnerability: CVE-2026-38753  # High; fixed in 1.38.0-r10
+    package:
+      name: ssl_client
+      version: 1.38.0-r9
+      type: apk
+  - vulnerability: CVE-2026-38755  # High; no fix released
+    package:
+      name: ssl_client
+      version: 1.38.0-r9
       type: apk
 
   # --- livekit/ingress:v1.6.0 ---
 
+  # dbus 1.14.10-4ubuntu4.1 (deb): upstream livekit/ingress:v1.6.0 has not picked up the fix yet.
+  - vulnerability: CVE-2026-143951  # High; fixed in 1.14.10-4ubuntu4.2
+    package:
+      name: dbus
+      version: 1.14.10-4ubuntu4.1
+      type: deb
+
+  # dbus-bin 1.14.10-4ubuntu4.1 (deb): upstream livekit/ingress:v1.6.0 has not picked up the fix yet.
+  - vulnerability: CVE-2026-143951  # High; fixed in 1.14.10-4ubuntu4.2
+    package:
+      name: dbus-bin
+      version: 1.14.10-4ubuntu4.1
+      type: deb
+
+  # dbus-daemon 1.14.10-4ubuntu4.1 (deb): upstream livekit/ingress:v1.6.0 has not picked up the fix yet.
+  - vulnerability: CVE-2026-143951  # High; fixed in 1.14.10-4ubuntu4.2
+    package:
+      name: dbus-daemon
+      version: 1.14.10-4ubuntu4.1
+      type: deb
+
+  # dbus-session-bus-common 1.14.10-4ubuntu4.1 (deb): upstream livekit/ingress:v1.6.0 has not picked up the fix yet.
+  - vulnerability: CVE-2026-143951  # High; fixed in 1.14.10-4ubuntu4.2
+    package:
+      name: dbus-session-bus-common
+      version: 1.14.10-4ubuntu4.1
+      type: deb
+
+  # dbus-system-bus-common 1.14.10-4ubuntu4.1 (deb): upstream livekit/ingress:v1.6.0 has not picked up the fix yet.
+  - vulnerability: CVE-2026-143951  # High; fixed in 1.14.10-4ubuntu4.2
+    package:
+      name: dbus-system-bus-common
+      version: 1.14.10-4ubuntu4.1
+      type: deb
+
+  # dbus-user-session 1.14.10-4ubuntu4.1 (deb): upstream livekit/ingress:v1.6.0 has not picked up the fix yet.
+  - vulnerability: CVE-2026-143951  # High; fixed in 1.14.10-4ubuntu4.2
+    package:
+      name: dbus-user-session
+      version: 1.14.10-4ubuntu4.1
+      type: deb
+
   # golang.org/x/net v0.59.0 (go-module): upstream livekit/ingress:v1.6.0 has not picked up the fix yet.
-  # Same findings as livekit-server above; repeated so each image's section stands on its own.
   - vulnerability: GO-2026-6603  # High; fixed in 0.60.0
     package:
       name: golang.org/x/net
@@ -136,14 +181,147 @@ ignore:
       name: golang.org/x/net
       version: v0.59.0
       type: go-module
+  - vulnerability: GO-2026-7051  # High; fixed in 0.64.0
+    package:
+      name: golang.org/x/net
+      version: v0.59.0
+      type: go-module
+
+  # libc-bin 2.39-0ubuntu8.9 (deb): upstream livekit/ingress:v1.6.0 has not picked up the fix yet.
+  - vulnerability: CVE-2026-136270  # High; fixed in 2.39-0ubuntu8.13
+    package:
+      name: libc-bin
+      version: 2.39-0ubuntu8.9
+      type: deb
+
+  # libc6 2.39-0ubuntu8.9 (deb): upstream livekit/ingress:v1.6.0 has not picked up the fix yet.
+  - vulnerability: CVE-2026-136270  # High; fixed in 2.39-0ubuntu8.13
+    package:
+      name: libc6
+      version: 2.39-0ubuntu8.9
+      type: deb
+
+  # libdbus-1-3 1.14.10-4ubuntu4.1 (deb): upstream livekit/ingress:v1.6.0 has not picked up the fix yet.
+  - vulnerability: CVE-2026-143951  # High; fixed in 1.14.10-4ubuntu4.2
+    package:
+      name: libdbus-1-3
+      version: 1.14.10-4ubuntu4.1
+      type: deb
+
+  # login 1:4.13+dfsg1-4ubuntu3.2 (deb): upstream livekit/ingress:v1.6.0 has not picked up the fix yet.
+  - vulnerability: CVE-2026-150246  # High; no fix released
+    package:
+      name: login
+      version: 1:4.13+dfsg1-4ubuntu3.2
+      type: deb
+
+  # passwd 1:4.13+dfsg1-4ubuntu3.2 (deb): upstream livekit/ingress:v1.6.0 has not picked up the fix yet.
+  - vulnerability: CVE-2026-150246  # High; no fix released
+    package:
+      name: passwd
+      version: 1:4.13+dfsg1-4ubuntu3.2
+      type: deb
+
+  # Go toolchain (stdlib) go1.27.3 (go-module): upstream livekit/ingress:v1.6.0 has not picked up the fix yet.
+  - vulnerability: GO-2026-7037  # High; fixed in 1.26.12, 1.27.5
+    package:
+      name: stdlib
+      version: go1.27.3
+      type: go-module
+  - vulnerability: GO-2026-7038  # High; fixed in 1.27.5
+    package:
+      name: stdlib
+      version: go1.27.3
+      type: go-module
+  - vulnerability: GO-2026-7051  # High; fixed in 1.27.5
+    package:
+      name: stdlib
+      version: go1.27.3
+      type: go-module
+  - vulnerability: GO-2026-7052  # High; fixed in 1.27.5
+    package:
+      name: stdlib
+      version: go1.27.3
+      type: go-module
 
   # --- livekit/egress:v1.15.0 ---
+
+  # apt 2.8.3 (deb): upstream livekit/egress:v1.15.0 has not picked up the fix yet.
+  - vulnerability: CVE-2026-109518  # High; fixed in 2.8.4ubuntu0.1
+    package:
+      name: apt
+      version: 2.8.3
+      type: deb
+
+  # dbus 1.14.10-4ubuntu4.1 (deb): upstream livekit/egress:v1.15.0 has not picked up the fix yet.
+  - vulnerability: CVE-2026-143951  # High; fixed in 1.14.10-4ubuntu4.2
+    package:
+      name: dbus
+      version: 1.14.10-4ubuntu4.1
+      type: deb
+
+  # dbus-bin 1.14.10-4ubuntu4.1 (deb): upstream livekit/egress:v1.15.0 has not picked up the fix yet.
+  - vulnerability: CVE-2026-143951  # High; fixed in 1.14.10-4ubuntu4.2
+    package:
+      name: dbus-bin
+      version: 1.14.10-4ubuntu4.1
+      type: deb
+
+  # dbus-daemon 1.14.10-4ubuntu4.1 (deb): upstream livekit/egress:v1.15.0 has not picked up the fix yet.
+  - vulnerability: CVE-2026-143951  # High; fixed in 1.14.10-4ubuntu4.2
+    package:
+      name: dbus-daemon
+      version: 1.14.10-4ubuntu4.1
+      type: deb
+
+  # dbus-session-bus-common 1.14.10-4ubuntu4.1 (deb): upstream livekit/egress:v1.15.0 has not picked up the fix yet.
+  - vulnerability: CVE-2026-143951  # High; fixed in 1.14.10-4ubuntu4.2
+    package:
+      name: dbus-session-bus-common
+      version: 1.14.10-4ubuntu4.1
+      type: deb
+
+  # dbus-system-bus-common 1.14.10-4ubuntu4.1 (deb): upstream livekit/egress:v1.15.0 has not picked up the fix yet.
+  - vulnerability: CVE-2026-143951  # High; fixed in 1.14.10-4ubuntu4.2
+    package:
+      name: dbus-system-bus-common
+      version: 1.14.10-4ubuntu4.1
+      type: deb
+
+  # dbus-user-session 1.14.10-4ubuntu4.1 (deb): upstream livekit/egress:v1.15.0 has not picked up the fix yet.
+  - vulnerability: CVE-2026-143951  # High; fixed in 1.14.10-4ubuntu4.2
+    package:
+      name: dbus-user-session
+      version: 1.14.10-4ubuntu4.1
+      type: deb
 
   # github.com/go-jose/go-jose/v4 v4.1.4 (go-module): upstream livekit/egress:v1.15.0 has not picked up the fix yet.
   - vulnerability: GHSA-mgcc-cww5-fp2q  # High; fixed in 4.1.6
     package:
       name: github.com/go-jose/go-jose/v4
       version: v4.1.4
+      type: go-module
+
+  # github.com/pion/dtls/v3 v3.1.8 (go-module): upstream livekit/egress:v1.15.0 has not picked up the fix yet.
+  - vulnerability: GHSA-7c2r-jhm9-43vf  # Critical; fixed in 3.1.13
+    package:
+      name: github.com/pion/dtls/v3
+      version: v3.1.8
+      type: go-module
+  - vulnerability: GHSA-cqhp-ggp7-58qj  # High; fixed in 3.1.14
+    package:
+      name: github.com/pion/dtls/v3
+      version: v3.1.8
+      type: go-module
+  - vulnerability: GHSA-hhpj-h56m-9f2p  # Critical; fixed in 3.1.14
+    package:
+      name: github.com/pion/dtls/v3
+      version: v3.1.8
+      type: go-module
+  - vulnerability: GHSA-jm57-r6vj-mwg9  # High; fixed in 3.1.13
+    package:
+      name: github.com/pion/dtls/v3
+      version: v3.1.8
       type: go-module
 
   # golang.org/x/net v0.58.0 (go-module): upstream livekit/egress:v1.15.0 has not picked up the fix yet.
@@ -172,6 +350,61 @@ ignore:
       name: golang.org/x/net
       version: v0.58.0
       type: go-module
+  - vulnerability: GO-2026-7051  # High; fixed in 0.64.0
+    package:
+      name: golang.org/x/net
+      version: v0.58.0
+      type: go-module
+
+  # libapt-pkg6.0t64 2.8.3 (deb): upstream livekit/egress:v1.15.0 has not picked up the fix yet.
+  - vulnerability: CVE-2026-109518  # High; fixed in 2.8.4ubuntu0.1
+    package:
+      name: libapt-pkg6.0t64
+      version: 2.8.3
+      type: deb
+
+  # libbrotli1 1.1.0-2build2 (deb): upstream livekit/egress:v1.15.0 has not picked up the fix yet.
+  # Listed as known-exploited (KEV).
+  - vulnerability: CVE-2026-111497  # High; fixed in 1.1.0-2ubuntu0.1
+    package:
+      name: libbrotli1
+      version: 1.1.0-2build2
+      type: deb
+
+  # libc-bin 2.39-0ubuntu8.9 (deb): upstream livekit/egress:v1.15.0 has not picked up the fix yet.
+  - vulnerability: CVE-2026-136270  # High; fixed in 2.39-0ubuntu8.13
+    package:
+      name: libc-bin
+      version: 2.39-0ubuntu8.9
+      type: deb
+
+  # libc6 2.39-0ubuntu8.9 (deb): upstream livekit/egress:v1.15.0 has not picked up the fix yet.
+  - vulnerability: CVE-2026-136270  # High; fixed in 2.39-0ubuntu8.13
+    package:
+      name: libc6
+      version: 2.39-0ubuntu8.9
+      type: deb
+
+  # libdbus-1-3 1.14.10-4ubuntu4.1 (deb): upstream livekit/egress:v1.15.0 has not picked up the fix yet.
+  - vulnerability: CVE-2026-143951  # High; fixed in 1.14.10-4ubuntu4.2
+    package:
+      name: libdbus-1-3
+      version: 1.14.10-4ubuntu4.1
+      type: deb
+
+  # login 1:4.13+dfsg1-4ubuntu3.2 (deb): upstream livekit/egress:v1.15.0 has not picked up the fix yet.
+  - vulnerability: CVE-2026-150246  # High; no fix released
+    package:
+      name: login
+      version: 1:4.13+dfsg1-4ubuntu3.2
+      type: deb
+
+  # passwd 1:4.13+dfsg1-4ubuntu3.2 (deb): upstream livekit/egress:v1.15.0 has not picked up the fix yet.
+  - vulnerability: CVE-2026-150246  # High; no fix released
+    package:
+      name: passwd
+      version: 1:4.13+dfsg1-4ubuntu3.2
+      type: deb
 
   # Go toolchain (stdlib) go1.26.8 (go-module): upstream livekit/egress:v1.15.0 has not picked up the fix yet.
   - vulnerability: GO-2026-6603  # High; fixed in 1.26.9
@@ -224,25 +457,18 @@ ignore:
       name: stdlib
       version: go1.26.8
       type: go-module
-
-  # apt 2.8.3 (deb): upstream livekit/egress:v1.15.0 has not picked up the fix yet.
-  - vulnerability: CVE-2026-109518  # High; fixed in 2.8.4ubuntu0.1
+  - vulnerability: GO-2026-7037  # High; fixed in 1.26.12, 1.27.5
     package:
-      name: apt
-      version: 2.8.3
-      type: deb
-
-  # libapt-pkg6.0t64 2.8.3 (deb): upstream livekit/egress:v1.15.0 has not picked up the fix yet.
-  - vulnerability: CVE-2026-109518  # High; fixed in 2.8.4ubuntu0.1
+      name: stdlib
+      version: go1.26.8
+      type: go-module
+  - vulnerability: GO-2026-7051  # High; fixed in 1.26.12
     package:
-      name: libapt-pkg6.0t64
-      version: 2.8.3
-      type: deb
-
-  # libbrotli1 1.1.0-2build2 (deb): upstream livekit/egress:v1.15.0 has not picked up the fix yet.
-  # Listed as known-exploited (KEV).
-  - vulnerability: CVE-2026-111497  # High; fixed in 1.1.0-2ubuntu0.1
+      name: stdlib
+      version: go1.26.8
+      type: go-module
+  - vulnerability: GO-2026-7052  # High; fixed in 1.26.12
     package:
-      name: libbrotli1
-      version: 1.1.0-2build2
-      type: deb
+      name: stdlib
+      version: go1.26.8
+      type: go-module
