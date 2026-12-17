@@ -78,14 +78,16 @@ instances:
   Point each name at a load balancer that forwards 443 to `turn.tls_port` on
   that instance's node only.
 
-### Redis from a redis-ha release (`redisSentinel`)
+### Redis from a redis-ha or valkey release (`redisSentinel`)
 
 More than one SFU needs Redis: without it each SFU runs alone and rooms are not
-shared. When Redis runs next to LiveKit as a
+shared. When Redis runs next to LiveKit with Sentinel, as a
 [redis-ha](https://github.com/DandyDeveloper/charts/tree/master/charts/redis-ha)
-StatefulSet with Sentinel, the chart can write its Sentinels into the LiveKit
-config and take the password from its Secret, so no values file holds the
-password. Needs chart 1.14.0 or later.
+release (chart 1.14.0 or later) or a
+[valkey](https://github.com/valkey-io/valkey-helm) release with replication and
+Sentinel (`flavor: valkey`, chart 1.16.0 or later), the chart can write its
+Sentinels into the LiveKit config and take the passwords from a Secret, so no
+values file holds them.
 
 ```yaml
 redisSentinel:
@@ -104,14 +106,33 @@ redisSentinel:
   `sentinelPasswordKey` (both `redis-password`). LiveKit reads these variables
   over its config. Set `sentinelPasswordKey: ""` when Sentinel asks for no
   password, and leave `existingSecret` empty when Redis asks for none.
+- With `flavor: valkey` (valkey chart 1.0.0 or later, `sentinel.enabled`), the
+  addresses are one per Sentinel,
+  `<serviceName>-sentinel-<n>.<serviceName>-sentinel-hl:<port>`, where
+  `serviceName` is the valkey fullname and `replicas` its `sentinel.replicas`.
+  The valkey chart shortens fullnames past 43 characters, which the render
+  refuses. Its Sentinel has users and a password of its own, so
+  `sentinel_username` becomes `sentinelUsername` (`sentinel`) unless
+  `livekit.redis` sets it, and `sentinelPasswordKey` must name the key of the
+  valkey chart's `sentinel.existingSecret`:
+
+  ```yaml
+  redisSentinel:
+    enabled: true
+    flavor: valkey
+    serviceName: "{{ .Release.Name }}-valkey"
+    existingSecret: valkey-credentials
+    passwordKey: redis-password
+    sentinelPasswordKey: sentinel-password
+  ```
 - Values win: with `livekit.redis.address`, `sentinel_addresses` or
   `cluster_addresses` set, the chart adds neither addresses nor password
   variables. A password in `livekit.redis.password` or `sentinel_password` keeps
   its variable out of the pods.
 
-When the redis-ha release runs TLS-only (its `redis.tlsPort` and
-`sentinel.tlsPort`, with the plaintext ports 0), turn on `tls` (chart 1.15.0 or
-later):
+When the release runs TLS-only (redis-ha: its `redis.tlsPort` and
+`sentinel.tlsPort`, with the plaintext ports 0; valkey: `tls.enabled`, which
+serves TLS on the same ports), turn on `tls` (chart 1.15.0 or later):
 
 ```yaml
 redisSentinel:

@@ -94,13 +94,13 @@ autoscaling:
   targetCPUUtilizationPercentage: 60
   # targetMemoryUtilizationPercentage: 80
 
-# Redis installed next to LiveKit as a redis-ha StatefulSet with Sentinel, in the
-# release namespace (the livekit-stack chart installs one). With enabled, and as
-# long as livekit.redis sets no address, sentinel_addresses or cluster_addresses,
-# the chart:
-#   - fills livekit.redis.sentinel_addresses with one entry per replica,
-#     <serviceName>-server-<n>.<serviceName>:<port>, and sets
-#     sentinel_master_name to masterName when it is unset;
+# Redis installed next to LiveKit with Sentinel, in the release namespace: a
+# redis-ha release, or a valkey chart release with replication and Sentinel (the
+# livekit-stack chart installs one). With enabled, and as long as livekit.redis
+# sets no address, sentinel_addresses or cluster_addresses, the chart:
+#   - fills livekit.redis.sentinel_addresses with one entry per Sentinel, and
+#     sets sentinel_master_name to masterName and, for valkey, sentinel_username
+#     to sentinelUsername when they are unset;
 #   - gives the pods the passwords from existingSecret, as LIVEKIT_REDIS_PASSWORD
 #     and LIVEKIT_REDIS_SENTINEL_PASSWORD, so no values file holds them. LiveKit
 #     reads these variables over its config.
@@ -108,20 +108,34 @@ autoscaling:
 # there keeps its variable out of the pods.
 redisSentinel:
   enabled: false
-  # Headless Service of the redis-ha StatefulSet, which is the redis-ha fullname.
-  # Rendered as a template, for example "{{ .Release.Name }}-redis-ha".
+  # Which chart runs Redis, which decides the Sentinel addresses:
+  #   redis-ha  <serviceName>-server-<n>.<serviceName>:<port>, one per replica
+  #             (each redis-ha pod runs Redis and a Sentinel)
+  #   valkey    <serviceName>-sentinel-<n>.<serviceName>-sentinel-hl:<port>, one
+  #             per Sentinel (valkey chart 1.0.0+, sentinel.enabled)
+  flavor: redis-ha
+  # Fullname of the release: the redis-ha headless Service, or the valkey
+  # fullname. Rendered as a template, for example "{{ .Release.Name }}-redis-ha".
   serviceName: ""
-  # Replicas of the redis-ha StatefulSet. Each runs one Sentinel.
+  # redis-ha: replicas of its StatefulSet. valkey: sentinel.replicas.
   replicas: 3
   port: 26379
   masterName: mymaster
+  # User of Sentinel's endpoint, set as livekit.redis.sentinel_username unless
+  # that is set. Only with flavor valkey: its Sentinel has ACLs and refuses the
+  # default user, and the chart names the user "sentinel". redis-ha's Sentinel
+  # has no users.
+  sentinelUsername: sentinel
   # Secret with the Redis password. Empty: the pods get no password variable.
   existingSecret: ""
   passwordKey: redis-password
-  # Key of the Sentinel password. Empty when Sentinel asks for none.
+  # Key of the Sentinel password. Empty when Sentinel asks for none. With
+  # valkey, Sentinel has a password of its own (sentinel.existingSecret and
+  # sentinel.passwordKey of the valkey chart).
   sentinelPasswordKey: redis-password
-  # TLS to Redis and Sentinel, for a redis-ha release that runs TLS-only (its
-  # redis.tlsPort and sentinel.tlsPort, the plaintext ports 0). The pods mount
+  # TLS to Redis and Sentinel, for a release that runs TLS-only (redis-ha: its
+  # redis.tlsPort and sentinel.tlsPort, the plaintext ports 0; valkey: tls.enabled,
+  # which serves TLS on the same ports). The pods mount
   # ca.crt of secretName, and unless livekit.redis.tls is set the chart sets it
   # to enabled, ca_cert_file and server_name. Sentinel hands out the IP addresses
   # of Redis, so the certificate is checked for serverName, not for the address

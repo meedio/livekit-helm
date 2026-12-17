@@ -123,7 +123,7 @@ Number of instances that set their own TURN name.
 {{- end }}
 
 {{/*
-"true" when the chart fills in the Sentinels of a redis-ha release:
+"true" when the chart fills in the Sentinels of a redis-ha or valkey release:
 redisSentinel.enabled is set and livekit.redis names no Redis itself.
 */}}
 {{- define "livekit-server.redisSentinelActive" -}}
@@ -135,7 +135,7 @@ true
 {{- end }}
 
 {{/*
-"true" when the pods talk TLS to the redis-ha release: redisSentinel.enabled and
+"true" when the pods talk TLS to the Redis release: redisSentinel.enabled and
 redisSentinel.tls.enabled. The pods then mount ca.crt of redisSentinel.tls.secretName.
 */}}
 {{- define "livekit-server.redisTls" -}}
@@ -163,15 +163,38 @@ redisSentinel.serviceName, rendered as templates.
 {{- end }}
 
 {{/*
-Sentinel addresses of the redis-ha release, one per replica:
-<serviceName>-server-<n>.<serviceName>:<port>, as a JSON list.
+redisSentinel.flavor, refusing anything but redis-ha and valkey.
+*/}}
+{{- define "livekit-server.redisSentinelFlavor" -}}
+{{- $flavor := default "redis-ha" .Values.redisSentinel.flavor -}}
+{{- if not (has $flavor (list "redis-ha" "valkey")) -}}
+{{- fail (printf "redisSentinel.flavor must be redis-ha or valkey, not %q" $flavor) -}}
+{{- end -}}
+{{- $flavor -}}
+{{- end }}
+
+{{/*
+Sentinel addresses of the release, as a JSON list, one per Sentinel:
+  redis-ha  <serviceName>-server-<n>.<serviceName>:<port>
+  valkey    <serviceName>-sentinel-<n>.<serviceName>-sentinel-hl:<port>
+The valkey names follow the valkey chart (valkey.sentinel.fullname and
+valkey.sentinel.headlessServiceName), which shorten a fullname past 43
+characters; the render fails rather than guess at those.
 */}}
 {{- define "livekit-server.redisSentinelAddresses" -}}
 {{- $wiring := .Values.redisSentinel -}}
-{{- $service := tpl (required "redisSentinel.serviceName is required with redisSentinel.enabled: the headless Service of the redis-ha StatefulSet" $wiring.serviceName) . -}}
+{{- $service := tpl (required "redisSentinel.serviceName is required with redisSentinel.enabled: the redis-ha headless Service, or the valkey fullname" $wiring.serviceName) . -}}
+{{- $flavor := include "livekit-server.redisSentinelFlavor" . -}}
+{{- if and (eq $flavor "valkey") (gt (len $service) 43) -}}
+{{- fail (printf "redisSentinel.serviceName %q is longer than 43 characters: the valkey chart shortens such names. Set its fullnameOverride shorter" $service) -}}
+{{- end -}}
 {{- $addresses := list -}}
 {{- range $n := until (int $wiring.replicas) -}}
+{{- if eq $flavor "valkey" -}}
+{{- $addresses = append $addresses (printf "%s-sentinel-%d.%s-sentinel-hl:%d" $service $n $service (int $wiring.port)) -}}
+{{- else -}}
 {{- $addresses = append $addresses (printf "%s-server-%d.%s:%d" $service $n $service (int $wiring.port)) -}}
+{{- end -}}
 {{- end -}}
 {{- toJson $addresses -}}
 {{- end }}
@@ -179,9 +202,10 @@ Sentinel addresses of the redis-ha release, one per replica:
 {{/*
 LiveKit server config for one instance. Sets rtc.node_ip and disables STUN
 discovery when the instance lists a media VIP. Sets turn.domain when the
-instance has its own TURN name. Sets redis.sentinel_addresses when the chart
-fills in the Sentinels of a redis-ha release, and redis.tls when that release
-runs TLS-only (redisSentinel.tls) and livekit.redis.tls is unset.
+instance has its own TURN name. Sets redis.sentinel_addresses (and, for valkey,
+sentinel_username) when the chart fills in the Sentinels of a redis-ha or valkey
+release, and redis.tls when that release runs TLS-only (redisSentinel.tls) and
+livekit.redis.tls is unset.
 */}}
 {{- define "livekit-server.instanceLivekitConfig" -}}
 {{- $root := index . "root" -}}
@@ -192,6 +216,9 @@ runs TLS-only (redisSentinel.tls) and livekit.redis.tls is unset.
 {{- $_ := set $redis "sentinel_addresses" (include "livekit-server.redisSentinelAddresses" $root | fromJsonArray) -}}
 {{- if not $redis.sentinel_master_name -}}
 {{- $_ := set $redis "sentinel_master_name" $root.Values.redisSentinel.masterName -}}
+{{- end -}}
+{{- if and (eq (include "livekit-server.redisSentinelFlavor" $root) "valkey") $root.Values.redisSentinel.sentinelUsername (not $redis.sentinel_username) -}}
+{{- $_ := set $redis "sentinel_username" $root.Values.redisSentinel.sentinelUsername -}}
 {{- end -}}
 {{- $_ := set $cfg "redis" $redis -}}
 {{- end -}}

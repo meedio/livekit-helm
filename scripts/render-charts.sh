@@ -113,6 +113,30 @@ render_has "redis-ha TLS-only per instance, a server name of its own" livekit-se
 render_has "livekit.redis.tls in the values wins over redisSentinel.tls" livekit-server \
   'ca_cert_file: /own/ca\.crt' '!server_name: render-redis' 'mountPath: /etc/livekit-redis-ca' \
   -- "${redis_ha[@]}" "${redis_tls[@]}" --set livekit.redis.tls.enabled=true --set livekit.redis.tls.ca_cert_file=/own/ca.crt
+valkey=(--set livekit.keys.devkey=secret --set redisSentinel.enabled=true --set redisSentinel.flavor=valkey
+  --set 'redisSentinel.serviceName=\{\{ .Release.Name \}\}-valkey'
+  --set redisSentinel.existingSecret=valkey-credentials --set redisSentinel.sentinelPasswordKey=sentinel-password)
+render_has "valkey Sentinels, their user and passwords from its Secret" livekit-server \
+  'render-valkey-sentinel-0\.render-valkey-sentinel-hl:26379' 'render-valkey-sentinel-2\.render-valkey-sentinel-hl:26379' \
+  '!render-valkey-sentinel-3' '!render-valkey-server' 'sentinel_username: sentinel' 'sentinel_master_name: mymaster' \
+  'name: LIVEKIT_REDIS_PASSWORD' 'key: "sentinel-password"' 'name: "valkey-credentials"' \
+  -- "${valkey[@]}"
+render_has "valkey Sentinels per instance" livekit-server \
+  'render-valkey-sentinel-0\.render-valkey-sentinel-hl:26379' 'sentinel_username: sentinel' \
+  -- "${valkey[@]}" "${instances[@]}"
+render_has "a sentinel_username in the values wins" livekit-server \
+  'sentinel_username: own' '!sentinel_username: sentinel' \
+  -- "${valkey[@]}" --set livekit.redis.sentinel_username=own
+render_has "redis-ha Sentinels get no sentinel_username" livekit-server \
+  '!sentinel_username' \
+  -- "${redis_ha[@]}"
+render_has "valkey TLS-only checks the fullname" livekit-server \
+  'server_name: render-valkey$' 'secretName: "render-valkey-tls"' \
+  -- "${valkey[@]}" --set redisSentinel.tls.enabled=true --set 'redisSentinel.tls.secretName=\{\{ .Release.Name \}\}-valkey-tls'
+render_fails "an unknown redisSentinel.flavor" livekit-server \
+  "${valkey[@]}" --set redisSentinel.flavor=redis-cluster
+render_fails "a valkey fullname the valkey chart would shorten" livekit-server \
+  "${valkey[@]}" --set redisSentinel.serviceName=a-very-long-release-name-that-valkey-shortens-x
 render_has "redisSentinel without tls renders no Redis TLS" livekit-server \
   '!ca_cert_file' '!redis-ca' \
   -- "${redis_ha[@]}"
